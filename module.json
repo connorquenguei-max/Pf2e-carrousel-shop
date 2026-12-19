@@ -2,7 +2,7 @@
   "id": "pf2e-carousel-shop",
   "title": "PF2e Carousel Shop",
   "description": "Tiendas tipo carrusel para Pathfinder 2e con vendedores NPC, compra automática y regateo con Diplomacia.",
-  "version": "1.0.1",
+  "version": "2.1.0",
   "compatibility": {
     "minimum": "12",
     "verified": "12"
