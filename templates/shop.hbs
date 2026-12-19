@@ -8,7 +8,7 @@
     {{/each}}
   </nav>
 
-  <!-- Cabecera: Vendedor y Dinero del Jugador -->
+  <!-- Cabecera: Vendedor, Botón GM y Dinero del Jugador -->
   <header class="shop-header">
     <div class="vendor-box">
       {{#if currentShop.vendor}}
@@ -28,9 +28,21 @@
       {{/if}}
     </div>
 
-    <div class="player-wallet">
-      <span class="wallet-actor">{{actorName}}</span>
-      <span class="wallet-coins"><i class="fa-solid fa-coins"></i> {{actorCoins}}</span>
+    <div class="header-right">
+      {{#if isGM}}
+        <button type="button" class="gm-toggle-shop {{#if shopOpen}}is-open{{else}}is-closed{{/if}}" title="Abrir o cerrar acceso a los jugadores">
+          {{#if shopOpen}}
+            <i class="fa-solid fa-lock-open"></i> Tienda Abierta
+          {{else}}
+            <i class="fa-solid fa-lock"></i> Tienda Cerrada
+          {{/if}}
+        </button>
+      {{/if}}
+
+      <div class="player-wallet">
+        <span class="wallet-actor">{{actorName}}</span>
+        <span class="wallet-coins"><i class="fa-solid fa-coins"></i> {{actorCoins}}</span>
+      </div>
     </div>
   </header>
 
@@ -89,12 +101,15 @@
     {{/if}}
   </section>
 
-  <!-- Miniaturas inferiores del carrusel -->
+  <!-- Miniaturas inferiores con nombre -->
   {{#if items.length}}
     <footer class="carousel-thumbs">
       {{#each items}}
         <div class="carousel-thumb {{#if this.isActive}}active{{/if}}" data-index="{{this.index}}" title="{{this.name}}">
-          <img src="{{this.img}}" alt="{{this.name}}" />
+          <div class="thumb-img-box">
+            <img src="{{this.img}}" alt="{{this.name}}" />
+          </div>
+          <span class="thumb-name">{{this.name}}</span>
         </div>
       {{/each}}
     </footer>
