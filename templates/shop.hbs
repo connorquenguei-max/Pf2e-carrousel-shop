@@ -1,1 +1,102 @@
+<div class="shop-container">
+  <!-- Barra superior de tiendas -->
+  <nav class="shop-nav">
+    {{#each shops}}
+      <button type="button" class="shop-tab {{#if this.isActive}}active{{/if}}" data-shop="{{this.id}}">
+        <i class="{{this.icon}}"></i> {{this.label}}
+      </button>
+    {{/each}}
+  </nav>
 
+  <!-- Cabecera: Vendedor y Dinero del Jugador -->
+  <header class="shop-header">
+    <div class="vendor-box">
+      {{#if currentShop.vendor}}
+        <img src="{{currentShop.vendor.img}}" alt="{{currentShop.vendor.name}}" class="vendor-avatar" />
+        <div class="vendor-info">
+          <span class="vendor-label">Vendedor</span>
+          <h2 class="vendor-name">{{currentShop.vendor.name}}</h2>
+        </div>
+        {{#if isGM}}
+          <button type="button" class="gm-remove-vendor" title="Quitar vendedor"><i class="fa-solid fa-xmark"></i></button>
+        {{/if}}
+      {{else}}
+        <div class="vendor-placeholder">
+          <i class="fa-solid fa-user-secret"></i>
+          <span>{{#if isGM}}Arrastra un NPC aquí para asignarlo como vendedor{{else}}Sin vendedor asignado{{/if}}</span>
+        </div>
+      {{/if}}
+    </div>
+
+    <div class="player-wallet">
+      <span class="wallet-actor">{{actorName}}</span>
+      <span class="wallet-coins"><i class="fa-solid fa-coins"></i> {{actorCoins}}</span>
+    </div>
+  </header>
+
+  <!-- Carrusel Principal -->
+  <section class="carousel-stage">
+    {{#if selectedItem}}
+      <button type="button" class="carousel-arrow carousel-prev"><i class="fa-solid fa-chevron-left"></i></button>
+
+      <div class="item-card">
+        <div class="item-rarity-badge rarity-{{selectedItem.rarity}}">{{selectedItem.rarity}}</div>
+        {{#if isGM}}
+          <button type="button" class="gm-remove-item" data-item-id="{{selectedItem.id}}" title="Eliminar objeto">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        {{/if}}
+
+        <div class="item-image-frame">
+          <img src="{{selectedItem.img}}" alt="{{selectedItem.name}}" />
+        </div>
+
+        <h3 class="item-title">{{selectedItem.name}}</h3>
+
+        <div class="item-price-row">
+          {{#if selectedItem.haggleState}}
+            <span class="price-old">{{selectedItem.baseFormattedPrice}}</span>
+            <span class="price-current">{{selectedItem.formattedPrice}}</span>
+            <span class="haggle-badge">{{selectedItem.haggleState.label}}</span>
+          {{else}}
+            <span class="price-current">{{selectedItem.formattedPrice}}</span>
+          {{/if}}
+        </div>
+
+        {{#if isGM}}
+          <div class="gm-price-editor">
+            <label>Precio base (GP):</label>
+            <input type="number" step="0.01" min="0.01" class="gm-price-input" data-item-id="{{selectedItem.id}}" value="{{selectedItem.price}}" />
+          </div>
+        {{/if}}
+
+        <div class="item-actions">
+          <button type="button" class="btn-shop btn-buy" data-item-id="{{selectedItem.id}}">
+            <i class="fa-solid fa-cart-shopping"></i> Comprar
+          </button>
+          <button type="button" class="btn-shop btn-haggle" data-item-id="{{selectedItem.id}}" {{#if selectedItem.haggleState}}disabled{{/if}}>
+            <i class="fa-solid fa-comments-dollar"></i> Regatear (DC {{selectedItem.dcTotal}})
+          </button>
+        </div>
+      </div>
+
+      <button type="button" class="carousel-arrow carousel-next"><i class="fa-solid fa-chevron-right"></i></button>
+    {{else}}
+      <div class="empty-shop">
+        <i class="fa-solid fa-box-open"></i>
+        <p>{{#if isGM}}Arrastra ítems desde el directorio o compendios aquí para llenar el carrusel.{{else}}Esta tienda no tiene objetos disponibles por ahora.{{/if}}</p>
+      </div>
+    {{/if}}
+  </section>
+
+  <!-- Miniaturas inferiores del carrusel -->
+  {{#if items.length}}
+    <footer class="carousel-thumbs">
+      {{#each items}}
+        <div class="carousel-thumb {{#if this.isActive}}active{{/if}}" data-index="{{this.index}}" title="{{this.name}}">
+          <img src="{{this.img}}" alt="{{this.name}}" />
+        </div>
+      {{/each}}
+    </footer>
+  {{/if}}
+</div>
