@@ -102,29 +102,49 @@
       </div>
     {{/if}}
 
-    <!-- RUMORES -->
+      <!-- RUMORES Y BOUNTIES -->
     {{#if (eq activeSection 'rumors')}}
       <section class="list-stage">
-        {{#if isGM}}<div class="gm-bar"><button type="button" class="btn-shop btn-buy gm-add-rumor"><i class="fa-solid fa-plus"></i> Agregar Rumor / Trabajo</button></div>{{/if}}
+        {{#if isGM}}
+          <div class="gm-bar">
+            <button type="button" class="btn-shop btn-buy gm-add-rumor"><i class="fa-solid fa-plus"></i> Agregar Rumor / Trabajo</button>
+            <button type="button" class="btn-shop btn-bounty-add gm-add-bounty"><i class="fa-solid fa-crosshairs"></i> Agregar Bounty</button>
+          </div>
+        {{/if}}
         {{#if rumors.length}}
           <div class="cards-grid">
             {{#each rumors}}
-              <div class="info-card">
-                <div class="info-card-header">
-                  <h3>{{this.title}}</h3>
-                  {{#if ../isGM}}<button type="button" class="gm-remove-rumor" data-rumor-id="{{this.id}}"><i class="fa-solid fa-trash"></i></button>{{/if}}
+              {{#if this.isBounty}}
+                <div class="info-card bounty-card">
+                  <div class="info-card-header">
+                    <span class="bounty-badge"><i class="fa-solid fa-crosshairs"></i> SE BUSCA</span>
+                    {{#if ../isGM}}<button type="button" class="gm-remove-rumor" data-rumor-id="{{this.id}}"><i class="fa-solid fa-trash"></i></button>{{/if}}
+                  </div>
+                  <div class="bounty-body">
+                    <img src="{{this.img}}" alt="{{this.title}}" class="bounty-img" />
+                    <h3 class="bounty-name">{{this.title}}</h3>
+                    <div class="bounty-reward"><i class="fa-solid fa-coins"></i> Recompensa: {{this.formattedReward}}</div>
+                    <p class="rumor-text">{{this.content}}</p>
+                  </div>
                 </div>
-                {{#if this.isUnlocked}}
-                  <p class="rumor-text">{{this.content}}</p>
-                {{else}}
-                  <p class="rumor-locked"><i class="fa-solid fa-lock"></i> Paga para revelar.</p>
-                  <button type="button" class="btn-shop btn-buy btn-buy-rumor" data-rumor-id="{{this.id}}">Pagar {{this.formattedPrice}}</button>
-                {{/if}}
-              </div>
+              {{else}}
+                <div class="info-card">
+                  <div class="info-card-header">
+                    <h3>{{this.title}}</h3>
+                    {{#if ../isGM}}<button type="button" class="gm-remove-rumor" data-rumor-id="{{this.id}}"><i class="fa-solid fa-trash"></i></button>{{/if}}
+                  </div>
+                  {{#if this.isUnlocked}}
+                    <p class="rumor-text">{{this.content}}</p>
+                  {{else}}
+                    <p class="rumor-locked"><i class="fa-solid fa-lock"></i> Paga para revelar.</p>
+                    <button type="button" class="btn-shop btn-buy btn-buy-rumor" data-rumor-id="{{this.id}}">Pagar {{this.formattedPrice}}</button>
+                  {{/if}}
+                </div>
+              {{/if}}
             {{/each}}
           </div>
         {{else}}
-          <div class="empty-shop"><i class="fa-solid fa-scroll"></i><p>Sin rumores todavía.</p></div>
+          <div class="empty-shop"><i class="fa-solid fa-scroll"></i><p>Sin rumores ni bounties todavía.</p></div>
         {{/if}}
       </section>
 
