@@ -307,4 +307,16 @@
 .bm-gate .btn-shop { flex: none; width: auto !important; padding: 10px 20px; }
 .bm-gm-bar { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 6px 12px; background: #1c0f0f; border-bottom: 1px dashed #7f1d1d; font-size: 12px; color: #fca5a5; }
 .gm-remove-bm-key { width: auto !important; background: transparent; border: none; color: #ef4444; cursor: pointer; }
+/* Bounties en Taberna */
+.gm-bar { gap: 8px; }
+.btn-bounty-add { background: #7c2d12; border-color: #f97316; color: #ffedd5; }
+.btn-bounty-add:hover { background: #9a3412; }
+
+.bounty-card { border: 1px solid #b91c1c; background: linear-gradient(180deg, #1f1111 0%, #120d0d 100%); }
+.bounty-badge { background: #991b1b; color: #fef2f2; font-size: 11px; font-weight: bold; padding: 3px 8px; border-radius: 4px; letter-spacing: 1px; }
+.bounty-body { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; }
+.bounty-img { width: 110px; height: 110px; object-fit: cover; border-radius: 8px; border: 2px solid #dc2626; background: #0b0a0a; }
+.bounty-name { margin: 2px 0 0; font-size: 17px; color: #f9fafb; border: none; }
+.bounty-reward { font-size: 14px; font-weight: bold; color: #fbbf24; }
+
 
