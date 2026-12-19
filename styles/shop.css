@@ -265,4 +265,46 @@
   border-radius: 4px;
   text-transform: uppercase;
 }
+/* Reputación */
+.rep-box { display: flex; align-items: center; gap: 8px; background: #1a1212; border: 1px solid #3f1515; padding: 4px 10px; border-radius: 6px; margin-left: 10px; }
+.rep-face { font-size: 20px; }
+.rep-details { display: flex; flex-direction: column; gap: 3px; min-width: 95px; }
+.rep-label { font-size: 10px; color: #d1d5db; text-transform: uppercase; }
+.rep-bar { width: 100%; height: 6px; background: #0b0a0a; border-radius: 3px; overflow: hidden; }
+.rep-fill { height: 100%; transition: width 0.2s; }
+.rep-angry .rep-fill { background: #dc2626; }
+.rep-neutral .rep-fill { background: #9ca3af; }
+.rep-happy .rep-fill { background: #22c55e; }
+.gm-rep-input { width: 46px !important; font-size: 11px; }
+
+/* Botón Itinerante */
+.gm-toggle-itinerant { width: auto !important; padding: 6px 10px; border-radius: 6px; font-size: 11px; font-weight: bold; cursor: pointer; }
+.gm-toggle-itinerant.is-open { background: #1e3a8a; border: 1px solid #60a5fa; color: #dbeafe; }
+.gm-toggle-itinerant.is-closed { background: #262626; border: 1px solid #525252; color: #9ca3af; }
+
+/* Stock y Agotado */
+.stock-line { font-size: 12px; margin-bottom: 6px; }
+.stock-ok { color: #9ca3af; }
+.stock-empty { color: #ef4444; font-weight: bold; letter-spacing: 1px; }
+.item-image-frame { position: relative; }
+.sold-out-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.75); color: #ef4444; font-weight: bold; display: flex; align-items: center; justify-content: center; font-size: 13px; letter-spacing: 1px; }
+
+/* GP / SP / CP y cantidad de material */
+.gm-coins-editor { display: flex; align-items: center; justify-content: center; gap: 5px; margin-bottom: 10px; font-size: 11px; color: #d1d5db; flex-wrap: wrap; }
+.gm-coins-editor .gm-price-input { width: 52px !important; padding: 2px 4px; }
+.gm-mat-qty { width: 38px !important; background: #0b0a0a !important; color: #fff !important; border: 1px solid #7f1d1d !important; text-align: center; font-size: 11px; padding: 1px; border-radius: 3px; }
+
+/* Suerte d100 */
+.btn-luck { background: #065f46; border-color: #10b981; color: #ecfdf5; }
+.btn-luck:hover:not(:disabled) { background: #047857; }
+.btn-luck:disabled { opacity: 0.4; cursor: not-allowed; }
+.luck-badge { display: block; font-size: 11px; color: #34d399; font-weight: bold; }
+
+/* Mercado Negro */
+.bm-gate { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 30px; text-align: center; }
+.bm-icon { font-size: 48px; color: #dc2626; }
+.bm-key-img { width: 64px; height: 64px; border: 2px solid #dc2626; border-radius: 8px; }
+.bm-gate .btn-shop { flex: none; width: auto !important; padding: 10px 20px; }
+.bm-gm-bar { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 6px 12px; background: #1c0f0f; border-bottom: 1px dashed #7f1d1d; font-size: 12px; color: #fca5a5; }
+.gm-remove-bm-key { width: auto !important; background: transparent; border: none; color: #ef4444; cursor: pointer; }
 
