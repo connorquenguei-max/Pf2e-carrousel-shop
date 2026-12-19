@@ -1,5 +1,5 @@
 <div class="shop-container">
-  <!-- Barra superior de tiendas -->
+  <!-- Barra superior de las 4 tiendas -->
   <nav class="shop-nav">
     {{#each shops}}
       <button type="button" class="shop-tab {{#if this.isActive}}active{{/if}}" data-shop="{{this.id}}">
@@ -8,7 +8,32 @@
     {{/each}}
   </nav>
 
-  <!-- Cabecera: Vendedor, Botón GM y Dinero del Jugador -->
+  <!-- Sub-pestañas por tienda -->
+  <nav class="shop-subnav">
+    {{#if isTavern}}
+      <button type="button" class="sub-tab {{#if (eq activeSection 'rumors')}}active{{/if}}" data-section="rumors">
+        <i class="fa-solid fa-scroll"></i> Rumores y Trabajos
+      </button>
+      <button type="button" class="sub-tab {{#if (eq activeSection 'encargos')}}active{{/if}}" data-section="encargos">
+        <i class="fa-solid fa-handshake"></i> Encargos
+      </button>
+    {{else}}
+      <button type="button" class="sub-tab {{#if (eq activeSection 'catalog')}}active{{/if}}" data-section="catalog">
+        <i class="fa-solid fa-box"></i> Catálogo
+      </button>
+      <button type="button" class="sub-tab {{#if (eq activeSection 'forSale')}}active{{/if}}" data-section="forSale">
+        <i class="fa-solid fa-tags"></i> For Sale (-25%)
+      </button>
+      <button type="button" class="sub-tab {{#if (eq activeSection 'encargos')}}active{{/if}}" data-section="encargos">
+        <i class="fa-solid fa-handshake"></i> Encargos
+      </button>
+      <button type="button" class="sub-tab {{#if (eq activeSection 'sell')}}active{{/if}}" data-section="sell">
+        <i class="fa-solid fa-sack-dollar"></i> Vender (-30%)
+      </button>
+    {{/if}}
+  </nav>
+
+  <!-- Cabecera -->
   <header class="shop-header">
     <div class="vendor-box">
       {{#if currentShop.vendor}}
@@ -29,12 +54,25 @@
     </div>
 
     <div class="header-right">
+      {{#unless isTavern}}
+        <div class="bulk-badge {{#if bulkInfo.isEncumbered}}is-encumbered{{/if}}" title="Carga actual / Límite de sobrecarga">
+          <i class="fa-solid fa-weight-hanging"></i> Carga: <strong>{{bulkInfo.text}}</strong>
+          {{#if bulkInfo.isEncumbered}}<span class="encumbered-tag">¡Sobrecargado!</span>{{/if}}
+        </div>
+      {{/unless}}
+
+      {{#if isSupplies}}
+        <div class="rations-badge" title="Raciones en tu inventario">
+          <i class="fa-solid fa-drumstick-bite"></i> Raciones: <strong>{{rationsCount}}</strong>
+        </div>
+      {{/if}}
+
       {{#if isGM}}
-        <button type="button" class="gm-toggle-shop {{#if shopOpen}}is-open{{else}}is-closed{{/if}}" title="Abrir o cerrar acceso a los jugadores">
+        <button type="button" class="gm-toggle-shop {{#if shopOpen}}is-open{{else}}is-closed{{/if}}">
           {{#if shopOpen}}
-            <i class="fa-solid fa-lock-open"></i> Tienda Abierta
+            <i class="fa-solid fa-lock-open"></i> Abierta
           {{else}}
-            <i class="fa-solid fa-lock"></i> Tienda Cerrada
+            <i class="fa-solid fa-lock"></i> Cerrada
           {{/if}}
         </button>
       {{/if}}
@@ -46,72 +84,241 @@
     </div>
   </header>
 
-  <!-- Carrusel Principal -->
-  <section class="carousel-stage">
-    {{#if selectedItem}}
-      <button type="button" class="carousel-arrow carousel-prev"><i class="fa-solid fa-chevron-left"></i></button>
-
-      <div class="item-card">
-        <div class="item-rarity-badge rarity-{{selectedItem.rarity}}">{{selectedItem.rarity}}</div>
-        {{#if isGM}}
-          <button type="button" class="gm-remove-item" data-item-id="{{selectedItem.id}}" title="Eliminar objeto">
-            <i class="fa-solid fa-trash"></i>
-          </button>
-        {{/if}}
-
-        <div class="item-image-frame">
-          <img src="{{selectedItem.img}}" alt="{{selectedItem.name}}" />
+  <!-- CONTENIDO: RUMORES (TABERNA) -->
+  {{#if (eq activeSection 'rumors')}}
+    <section class="list-stage">
+      {{#if isGM}}
+        <div class="gm-bar">
+          <button type="button" class="btn-shop btn-buy gm-add-rumor"><i class="fa-solid fa-plus"></i> Agregar Rumor / Trabajo</button>
         </div>
+      {{/if}}
 
-        <h3 class="item-title">{{selectedItem.name}}</h3>
+      {{#if rumors.length}}
+        <div class="cards-grid">
+          {{#each rumors}}
+            <div class="info-card">
+              <div class="info-card-header">
+                <h3>{{this.title}}</h3>
+                {{#if ../isGM}}
+                  <button type="button" class="gm-remove-rumor" data-rumor-id="{{this.id}}"><i class="fa-solid fa-trash"></i></button>
+                {{/if}}
+              </div>
+              {{#if this.isUnlocked}}
+                <p class="rumor-text">{{this.content}}</p>
+              {{else}}
+                <p class="rumor-locked"><i class="fa-solid fa-lock"></i> Información bloqueada. Paga para revelarla.</p>
+                <button type="button" class="btn-shop btn-buy btn-buy-rumor" data-rumor-id="{{this.id}}">
+                  <i class="fa-solid fa-coins"></i> Pagar {{this.formattedPrice}}
+                </button>
+              {{/if}}
+            </div>
+          {{/each}}
+        </div>
+      {{else}}
+        <div class="empty-shop"><i class="fa-solid fa-scroll"></i><p>No hay rumores ni trabajos publicados todavía.</p></div>
+      {{/if}}
+    </section>
 
-        <div class="item-price-row">
-          {{#if selectedItem.haggleState}}
-            <span class="price-old">{{selectedItem.baseFormattedPrice}}</span>
-            <span class="price-current">{{selectedItem.formattedPrice}}</span>
-            <span class="haggle-badge">{{selectedItem.haggleState.label}}</span>
-          {{else}}
-            <span class="price-current">{{selectedItem.formattedPrice}}</span>
+  <!-- CONTENIDO: ENCARGOS -->
+  {{else if (eq activeSection 'encargos')}}
+    <section class="list-stage">
+      {{#if encargos.length}}
+        <div class="cards-grid">
+          {{#each encargos}}
+            <div class="info-card encargo-card">
+              <div class="encargo-top">
+                <img src="{{this.img}}" alt="{{this.name}}" class="encargo-img" />
+                <div class="encargo-meta">
+                  <h3>{{this.qty}}x {{this.name}}</h3>
+                  <span class="price-current">Recompensa: {{this.formattedReward}}</span>
+                </div>
+                {{#if ../isGM}}
+                  <button type="button" class="gm-remove-encargo" data-encargo-id="{{this.id}}"><i class="fa-solid fa-trash"></i></button>
+                {{/if}}
+              </div>
+
+              {{#if ../isGM}}
+                <div class="gm-encargo-controls">
+                  <label>Cant:</label>
+                  <input type="number" min="1" class="gm-price-input gm-encargo-qty" data-encargo-id="{{this.id}}" value="{{this.qty}}" />
+                  <label>GP:</label>
+                  <input type="number" min="0.01" step="0.01" class="gm-price-input gm-encargo-reward" data-encargo-id="{{this.id}}" value="{{this.reward}}" />
+                </div>
+              {{/if}}
+
+              <button type="button" class="btn-shop btn-buy btn-deliver-encargo" data-encargo-id="{{this.id}}">
+                <i class="fa-solid fa-hand-holding-dollar"></i> Entregar y Cobrar
+              </button>
+            </div>
+          {{/each}}
+        </div>
+      {{else}}
+        <div class="empty-shop">
+          <i class="fa-solid fa-handshake"></i>
+          <p>{{#if isGM}}Arrastra cualquier ítem aquí para crear un encargo.{{else}}No hay encargos activos en esta tienda.{{/if}}</p>
+        </div>
+      {{/if}}
+    </section>
+
+  <!-- CONTENIDO: VENDER OBJETOS DEL JUGADOR (-30%) -->
+  {{else if (eq activeSection 'sell')}}
+    <section class="list-stage">
+      {{#if sellableItems.length}}
+        <div class="cards-grid">
+          {{#each sellableItems}}
+            <div class="info-card encargo-card">
+              <div class="encargo-top">
+                <img src="{{this.img}}" alt="{{this.name}}" class="encargo-img" />
+                <div class="encargo-meta">
+                  <h3>{{this.name}} (x{{this.qty}})</h3>
+                  <span class="price-old">{{this.baseFormatted}}</span>
+                  <span class="price-current">{{this.sellFormatted}}</span>
+                </div>
+              </div>
+              <button type="button" class="btn-shop btn-buy btn-sell-item" data-actor-item-id="{{this.id}}">
+                <i class="fa-solid fa-coins"></i> Vender 1 (+{{this.sellFormatted}})
+              </button>
+            </div>
+          {{/each}}
+        </div>
+      {{else}}
+        <div class="empty-shop">
+          <i class="fa-solid fa-sack-dollar"></i>
+          <p>Selecciona tu personaje o añade objetos con valor a tu inventario para vender.</p>
+        </div>
+      {{/if}}
+    </section>
+
+  <!-- CONTENIDO: CARRUSEL (CATÁLOGO Y FOR SALE) -->
+  {{else}}
+    <section class="carousel-stage">
+      {{#if selectedItem}}
+        <button type="button" class="carousel-arrow carousel-prev"><i class="fa-solid fa-chevron-left"></i></button>
+
+        <div class="item-card">
+          <div class="item-rarity-badge rarity-{{selectedItem.rarity}}">{{selectedItem.rarity}}</div>
+          {{#if isGM}}
+            <div class="gm-card-tools">
+              <button type="button" class="gm-toggle-recipe {{#if selectedItem.recipeAllowed}}active{{/if}}" data-item-id="{{selectedItem.id}}" title="Permitir/Bloquear aprender receta">
+                <i class="fa-solid fa-book-open"></i>
+              </button>
+              <button type="button" class="gm-remove-item" data-item-id="{{selectedItem.id}}" title="Eliminar objeto">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
           {{/if}}
-        </div>
 
-        {{#if isGM}}
-          <div class="gm-price-editor">
-            <label>Precio base (GP):</label>
-            <input type="number" step="0.01" min="0.01" class="gm-price-input" data-item-id="{{selectedItem.id}}" value="{{selectedItem.price}}" />
+          <div class="item-image-frame">
+            <img src="{{selectedItem.img}}" alt="{{selectedItem.name}}" />
           </div>
-        {{/if}}
 
-        <div class="item-actions">
-          <button type="button" class="btn-shop btn-buy" data-item-id="{{selectedItem.id}}">
-            <i class="fa-solid fa-cart-shopping"></i> Comprar
-          </button>
-          <button type="button" class="btn-shop btn-haggle" data-item-id="{{selectedItem.id}}" {{#if selectedItem.haggleState}}disabled{{/if}}>
-            <i class="fa-solid fa-comments-dollar"></i> Regatear (DC {{selectedItem.dcTotal}})
-          </button>
+          <h3 class="item-title">{{selectedItem.name}}</h3>
+
+          <div class="item-price-row">
+            {{#if isForSale}}
+              <span class="price-old">{{selectedItem.baseFormattedPrice}}</span>
+              <span class="price-current">{{selectedItem.formattedPrice}}</span>
+              <span class="haggle-badge">Oferta For Sale (-25% | Sin regateo)</span>
+            {{else if selectedItem.negState}}
+              <span class="price-old">{{selectedItem.baseFormattedPrice}}</span>
+              <span class="price-current">{{selectedItem.formattedPrice}}</span>
+              <span class="haggle-badge">{{selectedItem.negState.label}}</span>
+            {{else}}
+              <span class="price-current">{{selectedItem.formattedPrice}}</span>
+            {{/if}}
+            {{#if selectedItem.appliedMatDiscountFormatted}}
+              <span class="mat-discount-badge">Descuento por materiales: -{{selectedItem.appliedMatDiscountFormatted}}</span>
+            {{/if}}
+          </div>
+
+          {{#if isGM}}
+            <div class="gm-price-editor">
+              <label>Precio base (GP):</label>
+              <input type="number" step="0.01" min="0.01" class="gm-price-input" data-item-id="{{selectedItem.id}}" value="{{selectedItem.price}}" />
+            </div>
+          {{/if}}
+
+          {{#if isBlacksmith}}
+            <div class="material-dropzone" data-item-id="{{selectedItem.id}}">
+              <div class="mat-title"><i class="fa-solid fa-anvil"></i> Materiales (Crafteo o Pago hasta 50%)</div>
+              {{#if selectedItem.materials.length}}
+                <div class="mat-list">
+                  {{#each selectedItem.materials}}
+                    <span class="mat-chip">
+                      <img src="{{this.img}}" /> {{this.name}}
+                      {{#if ../isGM}}
+                        <i class="fa-solid fa-xmark gm-remove-mat" data-item-id="{{../selectedItem.id}}" data-mat-id="{{this.id}}"></i>
+                      {{/if}}
+                    </span>
+                  {{/each}}
+                </div>
+              {{else}}
+                <small class="mat-hint">{{#if isGM}}Arrastra ítems aquí para definir materiales aceptados.{{else}}Sin materiales configurados.{{/if}}</small>
+              {{/if}}
+
+              {{#if selectedItem.staged.length}}
+                <div class="staged-list">
+                  <span>Aportando:</span>
+                  {{#each selectedItem.staged}}
+                    <span class="staged-chip">{{this.qty}}x {{this.name}}</span>
+                  {{/each}}
+                  <button type="button" class="btn-clear-staged" data-item-id="{{selectedItem.id}}">Limpiar</button>
+                </div>
+              {{else if selectedItem.materials.length}}
+                <small class="mat-hint">Arrastra esos materiales desde tu inventario aquí.</small>
+              {{/if}}
+            </div>
+          {{/if}}
+
+          <div class="item-actions">
+            <button type="button" class="btn-shop btn-buy" data-item-id="{{selectedItem.id}}">
+              <i class="fa-solid fa-cart-shopping"></i> Comprar
+            </button>
+            {{#if selectedItem.canCraft}}
+              <button type="button" class="btn-shop btn-craft" data-item-id="{{selectedItem.id}}">
+                <i class="fa-solid fa-hammer"></i> Craftear
+              </button>
+            {{/if}}
+            {{#if selectedItem.recipeAllowed}}
+              <button type="button" class="btn-shop btn-haggle btn-learn-recipe" data-item-id="{{selectedItem.id}}">
+                <i class="fa-solid fa-book"></i> Receta
+              </button>
+            {{/if}}
+          </div>
+
+          {{#unless isForSale}}
+            <div class="item-actions social-actions">
+              <button type="button" class="btn-shop btn-haggle" data-item-id="{{selectedItem.id}}" {{#if selectedItem.negState}}disabled{{/if}}>
+                <i class="fa-solid fa-comments-dollar"></i> Regatear ({{selectedItem.dcTotal}})
+              </button>
+              <button type="button" class="btn-shop btn-haggle btn-intimidate" data-item-id="{{selectedItem.id}}" {{#if selectedItem.negState}}disabled{{/if}}>
+                <i class="fa-solid fa-skull"></i> Intimidar ({{selectedItem.dcTotal}})
+              </button>
+              <button type="button" class="btn-shop btn-haggle btn-steal" data-item-id="{{selectedItem.id}}" {{#if selectedItem.stealState}}disabled{{/if}}>
+                <i class="fa-solid fa-mask"></i> Robar ({{selectedItem.dcTotal}})
+              </button>
+            </div>
+          {{/unless}}
         </div>
-      </div>
 
-      <button type="button" class="carousel-arrow carousel-next"><i class="fa-solid fa-chevron-right"></i></button>
-    {{else}}
-      <div class="empty-shop">
-        <i class="fa-solid fa-box-open"></i>
-        <p>{{#if isGM}}Arrastra ítems desde el directorio o compendios aquí para llenar el carrusel.{{else}}Esta tienda no tiene objetos disponibles por ahora.{{/if}}</p>
-      </div>
+        <button type="button" class="carousel-arrow carousel-next"><i class="fa-solid fa-chevron-right"></i></button>
+      {{else}}
+        <div class="empty-shop">
+          <i class="fa-solid fa-box-open"></i>
+          <p>{{#if isGM}}Arrastra ítems aquí para llenar esta sección.{{else}}No hay objetos disponibles aquí.{{/if}}</p>
+        </div>
+      {{/if}}
+    </section>
+
+    {{#if items.length}}
+      <footer class="carousel-thumbs">
+        {{#each items}}
+          <div class="carousel-thumb {{#if this.isActive}}active{{/if}}" data-index="{{this.index}}" title="{{this.name}}">
+            <div class="thumb-img-box"><img src="{{this.img}}" alt="{{this.name}}" /></div>
+            <span class="thumb-name">{{this.name}}</span>
+          </div>
+        {{/each}}
+      </footer>
     {{/if}}
-  </section>
-
-  <!-- Miniaturas inferiores con nombre -->
-  {{#if items.length}}
-    <footer class="carousel-thumbs">
-      {{#each items}}
-        <div class="carousel-thumb {{#if this.isActive}}active{{/if}}" data-index="{{this.index}}" title="{{this.name}}">
-          <div class="thumb-img-box">
-            <img src="{{this.img}}" alt="{{this.name}}" />
-          </div>
-          <span class="thumb-name">{{this.name}}</span>
-        </div>
-      {{/each}}
-    </footer>
   {{/if}}
 </div>
