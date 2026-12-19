@@ -314,7 +314,13 @@ class CarouselShopApp extends Application {
       repInfo,
       items,
       selectedItem: items[this.carouselIndex] || null,
-      rumors: (currentShop.rumors || []).map((r) => ({ ...r, formattedPrice: formatCoins(r.price), isUnlocked: isGM || Boolean(unlockedRumors[r.id]) })),
+            rumors: (currentShop.rumors || []).map((r) => ({
+        ...r,
+        formattedPrice: formatCoins(r.price),
+        formattedReward: r.reward ? formatCoins(r.reward) : null,
+        isUnlocked: isGM || r.isBounty || r.price <= 0 || Boolean(unlockedRumors[r.id])
+      })),
+
       encargos: (currentShop.encargos || []).map((e) => ({ ...e, formattedReward: formatCoins(e.reward) })),
       sellableItems: this.activeSection === "sell" ? this.getSellableItems(actor) : [],
       rationsCount: isSupplies ? this.getRationsCount(actor) : 0,
@@ -486,6 +492,7 @@ class CarouselShopApp extends Application {
       });
 
       html.find(".gm-add-rumor").click(() => this._onAddRumorDialog());
+            html.find(".gm-add-bounty").click(() => this._onAddBountyDialog());
       html.find(".gm-remove-rumor").click(async (ev) => {
         const shops = getMergedShops();
         shops.tavern.rumors = shops.tavern.rumors.filter((r) => r.id !== ev.currentTarget.dataset.rumorId);
@@ -889,10 +896,103 @@ class CarouselShopApp extends Application {
           }
         }
       }
+     }).render(true);
+  }
+
+  async _onAddBountyDialog() {
+    let selectedImg = "icons/svg/mystery-man.svg";
+
+    new Dialog({
+      title: "Nuevo Bounty (Se Busca)",
+      content: `
+        <form class="bounty-form">
+          <div class="form-group">
+            <label>Objetivo:</label>
+            <input type="text" name="title" placeholder="Nombre del personaje o criatura" />
+          </div>
+          <div class="form-group">
+            <label>Recompensa (GP):</label>
+            <input type="number" name="reward" value="50" step="0.01" min="0" />
+          </div>
+          <div class="form-group" style="flex-direction:column; align-items:stretch;">
+            <label>Imagen del objetivo:</label>
+            <div class="bounty-dropzone" style="border:2px dashed #7f1d1d; padding:10px; text-align:center; border-radius:6px; cursor:pointer; background:#141111; color:#d1d5db; margin-top:4px;">
+              <img class="bounty-preview" src="${selectedImg}" style="width:72px; height:72px; object-fit:cover; border-radius:6px; border:1px solid #dc2626; display:block; margin:0 auto 6px;" />
+              <span style="font-size:12px;">Arrastra una imagen de tu PC, un NPC de Foundry, o haz clic para buscar</span>
+              <input type="file" class="bounty-file-input" accept="image/*" style="display:none;" />
+            </div>
+          </div>
+          <div class="form-group" style="flex-direction:column; align-items:stretch;">
+            <label>Información sobre el objetivo:</label>
+            <textarea name="content" rows="4" placeholder="Última ubicación conocida, delitos, detalles..."></textarea>
+          </div>
+        </form>
+      `,
+      render: (html) => {
+        const zone = html.find(".bounty-dropzone")[0];
+        const fileInput = html.find(".bounty-file-input")[0];
+        const preview = html.find(".bounty-preview")[0];
+
+        const loadFile = (file) => {
+          if (!file || !file.type.startsWith("image/")) return;
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            selectedImg = e.target.result;
+            preview.src = selectedImg;
+          };
+          reader.readAsDataURL(file);
+        };
+
+        zone.addEventListener("click", () => fileInput.click());
+        fileInput.addEventListener("change", (e) => loadFile(e.target.files[0]));
+        zone.addEventListener("dragover", (e) => e.preventDefault());
+        zone.addEventListener("drop", async (e) => {
+          e.preventDefault();
+          if (e.dataTransfer.files?.length) {
+            loadFile(e.dataTransfer.files[0]);
+            return;
+          }
+          try {
+            const data = JSON.parse(e.dataTransfer.getData("text/plain"));
+            if (data.type === "Actor") {
+              const actor = await fromUuid(data.uuid);
+              if (actor?.img) {
+                selectedImg = actor.img;
+                preview.src = selectedImg;
+                if (!html.find('[name="title"]').val()) {
+                  html.find('[name="title"]').val(actor.name);
+                }
+              }
+            }
+          } catch {}
+        });
+      },
+      buttons: {
+        save: {
+          icon: '<i class="fa-solid fa-crosshairs"></i>',
+          label: "Publicar Bounty",
+          callback: async (html) => {
+            const shops = getMergedShops();
+            shops.tavern.rumors.push({
+              id: foundry.utils.randomID(),
+              isBounty: true,
+              title: html.find('[name="title"]').val()?.trim() || "Objetivo Desconocido",
+              reward: Math.max(0, parseFloat(html.find('[name="reward"]').val()) || 0),
+              img: selectedImg,
+              price: 0,
+              content: html.find('[name="content"]').val()?.trim() || ""
+            });
+            await game.settings.set(MODULE_ID, "shopsData", shops);
+          }
+        },
+        cancel: { label: "Cancelar" }
+      },
+      default: "save"
     }).render(true);
   }
 
   async _onBuyRumor(rumorId) {
+
     const actor = this.getActiveActor();
     if (!actor) return ui.notifications.warn("Selecciona tu personaje.");
     const rumor = getMergedShops().tavern.rumors.find((r) => r.id === rumorId);
