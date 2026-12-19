@@ -94,6 +94,46 @@
   border-radius: 6px;
 }
 
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Botón Abrir/Cerrar tienda (Solo GM) */
+.gm-toggle-shop {
+  width: auto !important;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.gm-toggle-shop.is-open {
+  background: #14532d;
+  border: 1px solid #22c55e;
+  color: #dcfce7;
+}
+
+.gm-toggle-shop.is-open:hover {
+  background: #166534;
+}
+
+.gm-toggle-shop.is-closed {
+  background: #7f1d1d;
+  border: 1px solid #ef4444;
+  color: #fee2e2;
+}
+
+.gm-toggle-shop.is-closed:hover {
+  background: #991b1b;
+}
+
 .player-wallet {
   text-align: right;
   background: #1a1212;
@@ -121,12 +161,12 @@
   align-items: center;
   justify-content: center;
   gap: 20px;
-  padding: 20px;
+  padding: 16px 20px;
   position: relative;
 }
 
 .carousel-arrow {
-  width: 44px;
+  width: 44px !important;
   height: 44px;
   border-radius: 50%;
   background: #1a1212;
@@ -147,7 +187,7 @@
   background: #141111;
   border: 1px solid #451a1a;
   border-radius: 10px;
-  padding: 20px;
+  padding: 18px 20px;
   text-align: center;
   position: relative;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.8);
@@ -171,22 +211,25 @@
 .rarity-unique { background: #581c87; color: #e9d5ff; }
 
 .gm-remove-item, .gm-remove-vendor {
+  width: auto !important;
   background: transparent;
   border: none;
   color: #ef4444;
   cursor: pointer;
+  padding: 4px 6px;
 }
 
 .gm-remove-item {
   position: absolute;
-  top: 10px;
-  right: 10px;
+  top: 8px;
+  right: 8px;
 }
 
+/* Imagen principal más pequeña */
 .item-image-frame {
-  width: 130px;
-  height: 130px;
-  margin: 10px auto 14px;
+  width: 96px;
+  height: 96px;
+  margin: 6px auto 12px;
   border: 2px solid #7f1d1d;
   border-radius: 8px;
   background: #0b0a0a;
@@ -204,14 +247,14 @@
 }
 
 .item-title {
-  margin: 0 0 10px;
-  font-size: 20px;
+  margin: 0 0 8px;
+  font-size: 19px;
   color: #f9fafb;
   border: none;
 }
 
 .item-price-row {
-  margin-bottom: 14px;
+  margin-bottom: 12px;
   font-size: 18px;
 }
 
@@ -241,16 +284,19 @@
   gap: 8px;
   margin-bottom: 14px;
   font-size: 12px;
-  color: #9ca3af;
+  color: #d1d5db;
 }
 
+/* Números blancos y visibles en el input */
 .gm-price-input {
-  width: 90px;
-  background: #0b0a0a;
-  border: 1px solid #7f1d1d;
-  color: #f9fafb;
+  width: 100px !important;
+  background: #0b0a0a !important;
+  border: 1px solid #7f1d1d !important;
+  color: #ffffff !important;
   text-align: center;
-  padding: 3px;
+  padding: 4px 6px;
+  border-radius: 4px;
+  font-weight: bold;
 }
 
 .item-actions {
@@ -291,37 +337,66 @@
   cursor: not-allowed;
 }
 
-/* Miniaturas */
+/* Miniaturas inferiores más grandes con nombre */
 .carousel-thumbs {
   display: flex;
-  justify-content: center;
-  gap: 8px;
-  padding: 10px;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 12px 16px;
   background: #120e0e;
   border-top: 1px solid #2d1414;
   overflow-x: auto;
 }
 
 .carousel-thumb {
-  width: 44px;
-  height: 44px;
+  width: 92px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 6px;
+  background: #1a1212;
   border: 2px solid #2d1414;
-  border-radius: 6px;
+  border-radius: 8px;
   cursor: pointer;
-  overflow: hidden;
-  opacity: 0.6;
+  opacity: 0.65;
+  transition: all 0.2s;
+}
+
+.carousel-thumb:hover {
+  opacity: 0.9;
 }
 
 .carousel-thumb.active {
   border-color: #dc2626;
+  background: #261414;
   opacity: 1;
 }
 
-.carousel-thumb img {
+.thumb-img-box {
+  width: 64px;
+  height: 64px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #0b0a0a;
+}
+
+.thumb-img-box img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   border: none;
+}
+
+.thumb-name {
+  font-size: 11px;
+  color: #e5e7eb;
+  text-align: center;
+  width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .empty-shop {
