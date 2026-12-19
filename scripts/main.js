@@ -24,7 +24,6 @@ const DEFAULT_SHOPS = {
   }
 };
 
-// Guarda los resultados de regateo por sesión: { "actorId_itemId": { mult, label } }
 const HAGGLE_CACHE = {};
 
 Hooks.once("init", () => {
@@ -38,9 +37,26 @@ Hooks.once("init", () => {
       if (game.pf2eCarouselShop?.rendered) game.pf2eCarouselShop.render();
     }
   });
+
+  // Nuevo ajuste: Estado de apertura de la tienda
+  game.settings.register(MODULE_ID, "shopOpen", {
+    name: "Tienda Abierta",
+    scope: "world",
+    config: false,
+    type: Boolean,
+    default: true,
+    onChange: (isOpen) => {
+      if (!isOpen && !game.user.isGM && game.pf2eCarouselShop?.rendered) {
+        game.pf2eCarouselShop.close();
+        ui.notifications.warn("El GM ha cerrado la tienda temporalmente.");
+      } else if (game.pf2eCarouselShop?.rendered) {
+        game.pf2eCarouselShop.render();
+      }
+    }
+  });
 });
 
-// Botón en la barra lateral izquierda (Imagen 1) para GM y Jugadores
+// Botón en la barra lateral izquierda para GM y Jugadores
 Hooks.on("getSceneControlButtons", (controls) => {
   const tokenControls = controls.find((c) => c.name === "token");
   if (!tokenControls) return;
@@ -52,6 +68,10 @@ Hooks.on("getSceneControlButtons", (controls) => {
     button: true,
     visible: true,
     onClick: () => {
+      const isOpen = game.settings.get(MODULE_ID, "shopOpen");
+      if (!isOpen && !game.user.isGM) {
+        return ui.notifications.warn("La tienda está cerrada en este momento.");
+      }
       if (!game.pf2eCarouselShop) {
         game.pf2eCarouselShop = new CarouselShopApp();
       }
@@ -60,13 +80,12 @@ Hooks.on("getSceneControlButtons", (controls) => {
   });
 });
 
-// Fórmula exacta de DC de Regateo
 function calculateHaggleDC(priceInGp, rarity = "common") {
   let baseDC = 18;
-  if (priceInGp > 10000) baseDC = 25;      // Lujoso: 10001+ gp
-  else if (priceInGp > 1000) baseDC = 23;  // Caro: 1001 - 10000 gp
-  else if (priceInGp > 150) baseDC = 20;   // Moderado: 151 - 1000 gp
-  else baseDC = 18;                        // Cheap: 1 cp - 150 gp
+  if (priceInGp > 10000) baseDC = 25;
+  else if (priceInGp > 1000) baseDC = 23;
+  else if (priceInGp > 150) baseDC = 20;
+  else baseDC = 18;
 
   const rarityBonuses = {
     common: 0,
@@ -83,7 +102,6 @@ function calculateHaggleDC(priceInGp, rarity = "common") {
   };
 }
 
-// Convierte un precio en GP (decimal) a objeto { gp, sp, cp } para PF2e
 function gpToCoins(priceGp) {
   const totalCopper = Math.max(1, Math.round(priceGp * 100));
   const gp = Math.floor(totalCopper / 100);
@@ -113,8 +131,8 @@ class CarouselShopApp extends Application {
       id: "pf2e-carousel-shop-app",
       title: "Mercado de la Campaña",
       template: `modules/${MODULE_ID}/templates/shop.hbs`,
-      width: 820,
-      height: 600,
+      width: 860,
+      height: 640,
       resizable: true,
       classes: ["pf2e-carousel-shop-window"]
     });
@@ -128,9 +146,9 @@ class CarouselShopApp extends Application {
     const shops = foundry.utils.deepClone(game.settings.get(MODULE_ID, "shopsData"));
     const currentShop = shops[this.activeShop] || shops.magic;
     const isGM = game.user.isGM;
+    const shopOpen = game.settings.get(MODULE_ID, "shopOpen");
     const actor = this.getActiveActor();
 
-    // Ajustar índice del carrusel si se eliminaron ítems
     if (this.carouselIndex >= currentShop.items.length) {
       this.carouselIndex = Math.max(0, currentShop.items.length - 1);
     }
@@ -157,6 +175,7 @@ class CarouselShopApp extends Application {
 
     return {
       isGM,
+      shopOpen,
       shops: Object.values(shops).map((s) => ({
         ...s,
         isActive: s.id === this.activeShop
@@ -172,14 +191,12 @@ class CarouselShopApp extends Application {
   activateListeners(html) {
     super.activateListeners(html);
 
-    // Cambiar pestaña de tienda
     html.find(".shop-tab").click((ev) => {
       this.activeShop = ev.currentTarget.dataset.shop;
       this.carouselIndex = 0;
       this.render();
     });
 
-    // Navegación del carrusel
     html.find(".carousel-prev").click(() => {
       const shops = game.settings.get(MODULE_ID, "shopsData");
       const len = shops[this.activeShop].items.length;
@@ -201,13 +218,17 @@ class CarouselShopApp extends Application {
       this.render();
     });
 
-    // Comprar y Regatear
     html.find(".btn-buy").click((ev) => this._onBuyItem(ev.currentTarget.dataset.itemId));
     html.find(".btn-haggle").click((ev) => this._onHaggleItem(ev.currentTarget.dataset.itemId));
 
-    // Funciones exclusivas del GM
     if (game.user.isGM) {
-      // Editar precio
+      // Botón Abrir/Cerrar tienda para jugadores
+      html.find(".gm-toggle-shop").click(async () => {
+        const current = game.settings.get(MODULE_ID, "shopOpen");
+        await game.settings.set(MODULE_ID, "shopOpen", !current);
+        ui.notifications.info(!current ? "Tienda ABIERTA para los jugadores." : "Tienda CERRADA para los jugadores.");
+      });
+
       html.find(".gm-price-input").change(async (ev) => {
         const itemId = ev.currentTarget.dataset.itemId;
         const newPrice = Math.max(0.01, parseFloat(ev.currentTarget.value) || 0.01);
@@ -219,7 +240,6 @@ class CarouselShopApp extends Application {
         }
       });
 
-      // Eliminar ítem
       html.find(".gm-remove-item").click(async (ev) => {
         const itemId = ev.currentTarget.dataset.itemId;
         const shops = foundry.utils.deepClone(game.settings.get(MODULE_ID, "shopsData"));
@@ -227,14 +247,12 @@ class CarouselShopApp extends Application {
         await game.settings.set(MODULE_ID, "shopsData", shops);
       });
 
-      // Quitar vendedor
       html.find(".gm-remove-vendor").click(async () => {
         const shops = foundry.utils.deepClone(game.settings.get(MODULE_ID, "shopsData"));
         shops[this.activeShop].vendor = null;
         await game.settings.set(MODULE_ID, "shopsData", shops);
       });
 
-      // Drag & Drop de NPCs e Ítems
       const dropZone = html[0];
       dropZone.addEventListener("dragover", (e) => e.preventDefault());
       dropZone.addEventListener("drop", (e) => this._onDrop(e));
@@ -254,7 +272,6 @@ class CarouselShopApp extends Application {
 
     const shops = foundry.utils.deepClone(game.settings.get(MODULE_ID, "shopsData"));
 
-    // Si se arrastra un Actor (NPC) -> Vendedor
     if (data.type === "Actor") {
       const actor = await fromUuid(data.uuid);
       if (!actor) return;
@@ -268,7 +285,6 @@ class CarouselShopApp extends Application {
       return;
     }
 
-    // Si se arrastra un Item -> Producto del carrusel
     if (data.type === "Item") {
       const item = await fromUuid(data.uuid);
       if (!item) return;
@@ -312,7 +328,6 @@ class CarouselShopApp extends Application {
     const finalPriceGp = haggleState ? shopItem.price * haggleState.mult : shopItem.price;
     const cost = gpToCoins(finalPriceGp);
 
-    // Verificar monedas en PF2e
     if (actor.inventory.coins.copperValue < cost.totalCopper) {
       return ui.notifications.error(`${actor.name} no tiene suficiente dinero (${formatCoins(finalPriceGp)}).`);
     }
@@ -322,7 +337,6 @@ class CarouselShopApp extends Application {
       return ui.notifications.error("No se encontró el objeto original en el mundo o compendio.");
     }
 
-    // Descontar monedas automáticamente y añadir objeto al inventario
     await actor.inventory.removeCoins({ gp: cost.gp, sp: cost.sp, cp: cost.cp });
     const itemData = sourceItem.toObject();
     await actor.createEmbeddedDocuments("Item", [itemData]);
@@ -365,7 +379,6 @@ class CarouselShopApp extends Application {
 
     if (!roll) return;
 
-    // En PF2e: 3 = Éxito Crítico, 2 = Éxito, 1 = Fallo, 0 = Fallo Crítico
     const degree = roll.degreeOfSuccess;
     let mult = 1.0;
     let label = "Fallo (Sin descuento)";
